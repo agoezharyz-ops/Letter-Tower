@@ -118,12 +118,18 @@ function renderHUD() {
 }
 
 function renderRack() {
+  // Tiles are rebuilt on every render; remember which tile had keyboard
+  // focus so it can be restored instead of dropping focus to <body>.
+  const focusedIndex = rackEl.contains(document.activeElement)
+    ? document.activeElement.dataset.index
+    : null;
   rackEl.innerHTML = '';
   state.rack.letters.forEach((letter, i) => {
     const tile = document.createElement('button');
     tile.type = 'button';
     const classes = ['tile'];
     if (state.rack.picked.includes(i)) classes.push('picked');
+    tile.setAttribute('aria-pressed', String(state.rack.picked.includes(i)));
     if (i === state.rack.golden) classes.push('golden');
     if (state.hintFlash.includes(i)) classes.push('hint-flash');
     tile.className = classes.join(' ');
@@ -143,6 +149,7 @@ function renderRack() {
     });
     rackEl.appendChild(tile);
   });
+  if (focusedIndex != null) rackEl.children[focusedIndex]?.focus();
 }
 
 function renderWord() {
